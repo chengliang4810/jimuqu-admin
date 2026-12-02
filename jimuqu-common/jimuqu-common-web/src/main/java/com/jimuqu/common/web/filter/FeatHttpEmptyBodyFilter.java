@@ -13,7 +13,8 @@ public class FeatHttpEmptyBodyFilter implements Filter {
     @Override
     public void doFilter(Context ctx, FilterChain chain) throws Throwable {
         if (ctx.request() instanceof HttpEndpoint endpoint
-                && ctx.contentLength() <= 0 && ctx.header("Transfer-Encoding") == null) {
+                && ctx.contentLength() <= 0 && ctx.header("Transfer-Encoding") == null
+                && !"websocket".equalsIgnoreCase(ctx.header("Upgrade"))) {
             endpoint.setInputStream(BodyInputStream.EMPTY_INPUT_STREAM);
             ctx.bodyNew("");
         }

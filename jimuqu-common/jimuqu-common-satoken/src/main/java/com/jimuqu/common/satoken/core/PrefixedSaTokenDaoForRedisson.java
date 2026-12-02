@@ -15,8 +15,9 @@ public class PrefixedSaTokenDaoForRedisson implements SaTokenDaoByObjectFollowSt
     private final SaTokenDaoForRedisson delegate;
     private final String keyPrefix;
 
+    /** 沿用升级前客户端的全局 codec，保持现存会话数据兼容。 */
     public PrefixedSaTokenDaoForRedisson(RedissonClient redissonClient, String keyPrefix) {
-        this.delegate = new SaTokenDaoForRedisson(redissonClient);
+        this.delegate = new SaTokenDaoForRedisson(redissonClient, redissonClient.getConfig().getCodec());
         this.keyPrefix = normalizePrefix(keyPrefix);
     }
 

@@ -21,20 +21,27 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class LoginHelperExtraParityTest {
 
     private static SaTokenContext originalContext;
+    /** 测试前的登录标识兼容配置。 */
+    private static Boolean originalAllowLoginIdColon;
     private static StpInterface originalStpInterface;
 
+    /** 使用与应用一致的 userType:userId 登录标识。 */
     @BeforeAll
     static void setUpSaToken() {
         originalContext = SaManager.getSaTokenContext();
+        originalAllowLoginIdColon = SaManager.getConfig().getAllowLoginIdColon();
+        SaManager.getConfig().setAllowLoginIdColon(true);
         originalStpInterface = SaManager.getStpInterface();
         SaManager.setSaTokenContext(new SaTokenContextForThreadLocal());
         SaManager.setStpInterface(new SaPermissionImpl());
     }
 
+    /** 恢复认证全局状态，保持测试隔离。 */
     @AfterAll
     static void restoreSaToken() {
         SaManager.setStpInterface(originalStpInterface);
         SaManager.setSaTokenContext(originalContext);
+        SaManager.getConfig().setAllowLoginIdColon(originalAllowLoginIdColon);
     }
 
     @Test

@@ -38,7 +38,7 @@ public class ApiEncryptInterceptor implements RouterInterceptor {
                 String body = ctx.bodyNew();
                 ctx.bodyNew(ApiCryptoUtil.decryptRequest(body, encryptedKey, ApiEncryptSupport.privateKey()));
             } else if (apiEncrypt != null) {
-                // 先消费请求体，避免 SmartHTTP 在输出 JSON 错误前重置连接。
+                // 先消费请求体，避免容器在输出 JSON 错误前重置连接。
                 ctx.body();
                 throw new ServiceException("没有访问权限，请联系管理员授权", HttpStatus.FORBIDDEN);
             }

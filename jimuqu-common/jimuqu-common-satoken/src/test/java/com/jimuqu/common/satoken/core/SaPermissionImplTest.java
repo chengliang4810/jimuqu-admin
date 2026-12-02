@@ -58,18 +58,25 @@ class SaPermissionImplTest {
 
 
     private static SaTokenContext originalContext;
+    /** 测试前的登录标识兼容设置，结束时恢复避免污染其他测试。 */
+    private static Boolean originalAllowLoginIdColon;
     private final TestPermissionProvider provider = new TestPermissionProvider();
     private final SaPermissionImpl permissions = new SaPermissionImpl(provider);
 
+    /** 为纯单元测试显式使用与应用配置一致的登录标识格式。 */
     @BeforeAll
     static void setUpSaToken() {
         originalContext = SaManager.getSaTokenContext();
+        originalAllowLoginIdColon = SaManager.getConfig().getAllowLoginIdColon();
+        SaManager.getConfig().setAllowLoginIdColon(true);
         SaManager.setSaTokenContext(new SaTokenContextForThreadLocal());
     }
 
+    /** 恢复认证上下文与兼容配置。 */
     @AfterAll
     static void restoreSaToken() {
         SaManager.setSaTokenContext(originalContext);
+        SaManager.getConfig().setAllowLoginIdColon(originalAllowLoginIdColon);
     }
 
     @Test

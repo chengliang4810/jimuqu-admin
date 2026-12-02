@@ -46,7 +46,7 @@ public class SaTokenConfig {
     }
 
     /**
-     * Sa-Token 持久层实现 [ Redisson客户端、Redis存储、snack4序列化 ]
+     * Sa-Token 持久层实现，沿用 Redis 客户端 codec 与 Snack4 对象序列化。
      *
      * @param redissonCacheService solon redis缓存服务
      * @return Sa-Token 持久层实现

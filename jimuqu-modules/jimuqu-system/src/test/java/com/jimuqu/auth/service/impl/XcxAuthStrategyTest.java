@@ -39,16 +39,23 @@ import static org.mockito.Mockito.when;
 class XcxAuthStrategyTest {
 
     private static SaTokenContext originalContext;
+    /** 测试前的登录标识兼容配置。 */
+    private static Boolean originalAllowLoginIdColon;
 
+    /** 使用与应用一致的 userType:userId 登录标识。 */
     @BeforeAll
     static void setUpSaToken() {
         originalContext = SaManager.getSaTokenContext();
+        originalAllowLoginIdColon = SaManager.getConfig().getAllowLoginIdColon();
+        SaManager.getConfig().setAllowLoginIdColon(true);
         SaManager.setSaTokenContext(new SaTokenContextForThreadLocal());
     }
 
+    /** 恢复认证全局状态，保持测试隔离。 */
     @AfterAll
     static void restoreSaToken() {
         SaManager.setSaTokenContext(originalContext);
+        SaManager.getConfig().setAllowLoginIdColon(originalAllowLoginIdColon);
     }
 
     @Test

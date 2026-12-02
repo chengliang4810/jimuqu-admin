@@ -7,9 +7,11 @@ import com.jimuqu.system.domain.vo.CacheListInfoVo;
 import org.noear.solon.annotation.Controller;
 import org.noear.solon.annotation.Get;
 import org.noear.solon.annotation.Mapping;
+
+import org.redisson.api.RedissonClient;
 import org.redisson.api.redisnode.RedisNode;
 import org.redisson.api.redisnode.RedisNodes;
-import org.redisson.api.RedissonClient;
+import org.redisson.config.Config;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -24,12 +26,14 @@ import java.util.Properties;
 @Mapping("/monitor/cache")
 public class CacheController extends BaseController {
 
+    /** 读取当前 Redis 数据节点的信息及命令统计。 */
     @Get
     @Mapping
     @SaCheckPermission("monitor:cache:list")
     public CacheListInfoVo getInfo() {
         RedissonClient client = RedisUtils.getClient();
         RedisNode node = monitoringNode(client);
+
         Map<String, String> rawInfo = node.info(RedisNode.InfoSection.ALL);
         Map<String, String> commandInfo = node.info(RedisNode.InfoSection.COMMANDSTATS);
         Properties info = new Properties();
@@ -48,19 +52,26 @@ public class CacheController extends BaseController {
         return result;
     }
 
+    /** 按客户端部署模式选择数据节点，哨兵模式读取主节点而非哨兵进程。 */
     static RedisNode monitoringNode(RedissonClient client) {
-        if (client.getConfig().isSingleConfig()) {
-            return client.getRedisNodes(RedisNodes.SINGLE).getInstance();
+        Config config = client.getConfig();
+        RedisNode node;
+        if (config.isSingleConfig()) {
+            node = client.getRedisNodes(RedisNodes.SINGLE).getInstance();
+        } else if (config.isClusterConfig()) {
+            node = client.getRedisNodes(RedisNodes.CLUSTER).getMasters().stream().findFirst().orElse(null);
+        } else if (config.isSentinelConfig()) {
+            node = client.getRedisNodes(RedisNodes.SENTINEL_MASTER_SLAVE).getMaster();
+        } else {
+            node = client.getRedisNodes(RedisNodes.MASTER_SLAVE).getMaster();
         }
-        if (client.getConfig().isClusterConfig()) {
-            return client.getRedisNodes(RedisNodes.CLUSTER).getMasters().stream().findFirst()
-                    .orElseThrow(() -> new IllegalStateException("Redis 节点不可用"));
+        if (node == null) {
+            throw new IllegalStateException("Redis 节点不可用");
         }
-        if (client.getConfig().isSentinelConfig()) {
-            return client.getRedisNodes(RedisNodes.SENTINEL_MASTER_SLAVE).getMaster();
-        }
-        return client.getRedisNodes(RedisNodes.MASTER_SLAVE).getMaster();
+        return node;
     }
+
+    /** 从 Redis 命令统计条目中提取调用次数。 */
 
     private String extractCalls(String value) {
         if (value == null) {
